@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>ลงเวลา มวลสาร</title>
+<meta name="theme-color" content="#0630A0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ลงเวลา มวลสาร">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0630A0;--blue:#246FE2;--sky:#E3EDFC;--bg:#EEF3FD;--ink:#13204A;--mute:#6B7AA6;--warn:#E8603C;--warnbg:#FFE9E2}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Kanit',-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .top{background:var(--navy);color:#fff;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 16px 46px;border-radius:0 0 28px 28px;
+       background-image:radial-gradient(rgba(255,255,255,.07) 2px,transparent 2px);background-size:18px 18px}
+  .logo{width:132px;display:block;margin:0 auto 6px}
+  .clock{font-size:52px;font-weight:600;line-height:1;margin:6px 0 2px;letter-spacing:1px}
+  .date{font-size:15px;color:#BFD3FF;margin:0;font-weight:300}
+  .wrap{max-width:430px;margin:-30px auto 0;padding:0 16px 28px}
+  .card{background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(6,48,160,.08)}
+  .me{display:flex;align-items:center;gap:12px}
+  .av{width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;flex:none}
+  .nm{font-size:22px;font-weight:600;margin:0;line-height:1.2}
+  .chip{display:inline-block;background:var(--sky);color:var(--navy);font-size:13px;padding:2px 10px;border-radius:99px;margin-top:4px}
+  .gps{display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 4px 12px;color:var(--mute)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#B8C3E0;flex:none}
+  .gps.ok{color:var(--navy)}.gps.ok .dot{background:var(--blue);box-shadow:0 0 0 4px rgba(36,111,226,.18)}
+  .gps.bad{color:var(--warn)}.gps.bad .dot{background:var(--warn)}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  button{border:0;border-radius:18px;font-family:inherit;font-size:21px;font-weight:600;padding:22px 8px;color:#fff;cursor:pointer}
+  .bin{background:var(--blue)}.bout{background:var(--navy)}
+  button small{display:block;font-size:12px;font-weight:300;opacity:.85;margin-top:2px}
+  button:disabled{opacity:.4}
+  .msg{border-radius:16px;padding:12px 14px;font-size:16px;margin-bottom:12px;display:none;font-weight:500}
+  .msg.ok{display:block;background:var(--sky);color:var(--navy)}
+  .msg.err{display:block;background:var(--warnbg);color:#A33A1C}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .tile{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 6px 18px rgba(6,48,160,.06)}
+  .tl{font-size:12px;color:var(--mute);margin:0}
+  .tv{font-size:22px;font-weight:600;margin:2px 0 0;color:var(--navy)}
+  .tv span{font-size:13px;font-weight:400;color:var(--mute)}
+  .bar{height:6px;border-radius:9px;background:var(--sky);margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
+  .ts{font-size:12px;margin-top:6px;color:var(--mute)}
+  .today{display:flex;justify-content:space-around;text-align:center}
+  .today b{display:block;font-size:20px;color:var(--navy);font-weight:600}
+  .today span{font-size:12px;color:var(--mute)}
+  select{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1.5px solid #C9D6F5;margin:10px 0 12px;font-family:inherit;background:#fff;color:var(--ink)}
+  .full{width:100%}
+  .hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+  .ghost{background:#fff;color:var(--navy);border:1.5px solid #C9D6F5;font-size:17px;padding:14px;width:100%;margin-bottom:12px}
+  .fl{font-size:13px;color:var(--mute);margin:8px 0 4px;display:block}
+  input[type=date],textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid #C9D6F5;font-family:inherit;color:var(--ink);background:#fff}
+  textarea{height:64px;resize:none}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row2>div{min-width:0}
+  input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:44px}
+  .li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #EEF2FB;font-size:14px}
+  .li:last-child{border-bottom:0}
+  .st{font-size:12px;padding:2px 10px;border-radius:99px;white-space:nowrap}
+  .st.w{background:#FFF4D6;color:#8A5A00}.st.a{background:var(--sky);color:var(--navy)}.st.n{background:var(--warnbg);color:#A33A1C}
+  .tag{text-align:center;font-size:11px;letter-spacing:2px;color:var(--navy);opacity:.55;margin-top:14px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="top">
+  <img class="logo" src="logo.png" alt="มวลสารความอร่อย">
+  <p class="clock" id="clock">--:--</p>
+  <p class="date" id="date">&nbsp;</p>
+</div>
+<div class="wrap">
+  <div id="bindBox" class="card" style="display:none">
+    <p class="nm">ตั้งค่าเครื่องครั้งแรก</p>
+    <p class="hint" style="margin-top:4px">เลือกชื่อของคุณ มือถือเครื่องนี้จะใช้ลงเวลาให้คุณคนเดียว</p>
+    <select id="nameSel"></select>
+    <button class="bin full" id="bindBtn">ยืนยัน นี่คือเครื่องของฉัน</button>
+    <p class="hint">เปลี่ยนมือถือ หรือแอปลืมเครื่อง: เลือกชื่อตัวเองแล้วกดยืนยันใหม่ได้เลย (ระบบแจ้งพี่ขวัญทุกครั้ง)</p>
+  </div>
+
+  <div id="mainBox" style="display:none">
+    <div class="card me">
+      <div class="av" id="av"></div>
+      <div><p class="nm" id="nm"></p><span class="chip" id="shift"></span></div>
+    </div>
+    <div class="gps" id="gps"><i class="dot"></i><span id="gpsT">กำลังหาตำแหน่ง…</span></div>
+    <div class="msg" id="msg"></div>
+    <div class="btns">
+      <button class="bin" id="inBtn" disabled>เข้างาน<small>กดเมื่อมาถึง</small></button>
+      <button class="bout" id="outBtn" disabled>เลิกงาน<small>กดก่อนกลับ</small></button>
+    </div>
+    <div class="card today">
+      <div><b id="tin">—</b><span>เข้างานวันนี้</span></div>
+      <div><b id="tout">—</b><span>เลิกงานวันนี้</span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile">
+        <p class="tl">สายเดือนนี้</p>
+        <p class="tv" id="lateV">0 <span>/ 15 นาที</span></p>
+        <div class="bar"><i id="lateBar" style="width:0%"></i></div>
+        <div class="ts" id="lateS"></div>
+      </div>
+      <div class="tile">
+        <p class="tl">วันหยุดสะสมคงเหลือ</p>
+        <p class="tv" id="phV">– <span>วัน PH</span></p>
+        <div class="ts" id="vacV"></div>
+      </div>
+    </div>
+    <button class="ghost" id="lvBtn">ขอลา</button>
+    <div class="card" id="lvBox" style="display:none">
+      <p class="nm" style="font-size:18px">ขอลา</p>
+      <label class="fl">ประเภท</label>
+      <select id="lvType" style="margin:0"></select>
+      <div class="row2">
+        <div><label class="fl">ตั้งแต่</label><input type="date" id="lvFrom"></div>
+        <div><label class="fl">ถึง</label><input type="date" id="lvTo"></div>
+      </div>
+      <label class="fl">เหตุผล</label>
+      <textarea id="lvReason" maxlength="200"></textarea>
+      <p class="hint" id="lvHint">PH / พักร้อน / ลากิจ ต้องขอล่วงหน้าอย่างน้อย 7 วัน · ลาป่วยขอวันเดียวกันหรือย้อนหลังได้</p>
+      <div class="btns" style="margin:12px 0 0">
+        <button class="ghost" id="lvCancel" style="margin:0">ยกเลิก</button>
+        <button class="bin" id="lvSend" style="font-size:17px;padding:14px">ส่งคำขอ</button>
+      </div>
+    </div>
+    <div class="card" id="lvList" style="display:none"><p class="tl" style="margin-bottom:4px">คำขอลาของฉัน</p><div id="lvItems"></div></div>
+  </div>
+  <div class="msg" id="topMsg"></div>
+  <div class="card" id="a2hs" style="display:none;font-size:14px;line-height:1.6">
+    <p class="tl" style="margin-bottom:4px">📲 เพิ่มแอปไว้หน้าจอโฮม (ทำครั้งเดียว)</p>
+    <div id="a2hsT"></div>
+  </div>
+</div>
+<script>
+var API='https://script.google.com/macros/s/AKfycbwByMKrE3CE7fnNDso3UPNhPne3A2A-1Z9vADw3M2lwj2bMrBgjeBvtSoZzCAsg-Zps6Q/exec';
+function mkRun(ok,ng){var o={withSuccessHandler:function(h){return mkRun(h,ng)},withFailureHandler:function(h){return mkRun(ok,h)}};
+  ['whoAmI','bindDevice','punch','requestLeave'].forEach(function(fn){o[fn]=function(){
+    var args=[].slice.call(arguments);
+    fetch(API,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+      .then(function(r){return r.json()})
+      .then(function(j){if(j.ok){ok&&ok(j.data)}else{ng&&ng(new Error(j.error||'เกิดข้อผิดพลาด'))}})
+      .catch(function(){ng&&ng(new Error('เชื่อมต่อระบบไม่ได้ เช็คอินเทอร์เน็ตแล้วลองใหม่'))});
+  }});return o}
+var google={script:{run:mkRun()}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+<script>
+var KEY='muansarn_tc_token', pos=null, busy=false;
+function token(){
+  var t=null; try{t=localStorage.getItem(KEY)}catch(e){}
+  if(!t){var m=document.cookie.match(/muansarn_tc=([a-z0-9]+)/); if(m)t=m[1]}
+  if(!t){t=''; var a=new Uint8Array(16); crypto.getRandomValues(a); a.forEach(function(b){t+=('0'+b.toString(16)).slice(-2)})}
+  try{localStorage.setItem(KEY,t)}catch(e){}
+  document.cookie='muansarn_tc='+t+';max-age=315360000;path=/;SameSite=Lax;Secure';
+  return t;
+}
+var TK=token();
+function $(i){return document.getElementById(i)}
+function show(el,cls,txt){el.className='msg '+cls; el.textContent=txt}
+function render(r){
+  $('clock').textContent=r.now; $('date').textContent=r.date;
+  window._taken=r.taken||[];
+  if(!r.bound){
+    $('bindBox').style.display='block'; $('mainBox').style.display='none';
+    var s=$('nameSel'); s.innerHTML='';
+    var o0=document.createElement('option');o0.value='';o0.textContent='— เลือกชื่อของคุณ —';s.appendChild(o0);
+    r.names.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n+((r.taken||[]).indexOf(n)>=0?' (ย้ายมาเครื่องนี้)':'');s.appendChild(o)});
+    return;
+  }
+  $('bindBox').style.display='none'; $('mainBox').style.display='block';
+  $('nm').textContent=r.name; $('av').textContent=r.name.replace('พี่','').slice(0,2); $('shift').textContent='กะ'+r.shiftText;
+  $('tin').textContent=r.lastIn||'—'; $('tout').textContent=r.lastOut||'—';
+  var m=r.month;
+  if(m){
+    $('lateV').innerHTML=''; $('lateV').appendChild(document.createTextNode(m.lateTot+' '));
+    var sp=document.createElement('span'); sp.textContent='/ '+m.lateMonthMax+' นาที'; $('lateV').appendChild(sp);
+    var pct=Math.min(100,Math.round(m.lateTot/m.lateMonthMax*100));
+    $('lateBar').style.width=pct+'%'; $('lateBar').style.background=m.ok?'#246FE2':'#E8603C';
+    $('lateS').textContent=m.ok?'เบี้ยขยันยังได้อยู่':'เดือนนี้ไม่ได้เบี้ยขยันแล้ว';
+    $('lateS').style.color=m.ok?'#0630A0':'#E8603C';
+  }
+  if(r.leave){
+    $('phV').innerHTML=''; $('phV').appendChild(document.createTextNode(r.leave.ph+' '));
+    var s2=document.createElement('span'); s2.textContent='วัน PH'; $('phV').appendChild(s2);
+    $('vacV').textContent='พักร้อน '+r.leave.vac+' วัน';
+  }
+  if(r.quota){
+    var sel=$('lvType'), cur=sel.value; sel.innerHTML='';
+    [['ใช้วันหยุดสะสม (PH)','PH'],['พักร้อน','VAC'],['ลากิจ','BL'],['ลาป่วย','SL']].forEach(function(t){
+      var o=document.createElement('option'); o.value=t[0]; o.textContent=t[0]+' · เหลือ '+Math.max(0,r.quota[t[1]])+' วัน'; sel.appendChild(o)});
+    if(cur) sel.value=cur;
+  }
+  if(r.leaves){
+    var box=$('lvItems'); box.innerHTML=''; $('lvList').style.display=r.leaves.length?'block':'none';
+    r.leaves.forEach(function(l){
+      var d=document.createElement('div'); d.className='li';
+      var t=document.createElement('span'); t.textContent=l.type.replace('ใช้วันหยุดสะสม ','')+' '+l.from.slice(8)+'/'+l.from.slice(5,7)+(l.to!==l.from?'–'+l.to.slice(8)+'/'+l.to.slice(5,7):'')+' ('+l.days+' วัน)';
+      var c=document.createElement('span'); c.className='st '+(l.status==='อนุมัติ'?'a':l.status==='ไม่อนุมัติ'?'n':'w'); c.textContent=l.status;
+      d.appendChild(t); d.appendChild(c); box.appendChild(d);
+    });
+  }
+  if(r.msg) show($('msg'),'ok','✓ '+r.msg);
+}
+function fail(e){busy=false; setBtns(); show($('mainBox').style.display==='block'?$('msg'):$('topMsg'),'err',(e&&e.message)||String(e))}
+function load(){google.script.run.withSuccessHandler(render).withFailureHandler(fail).whoAmI(TK)}
+function setBtns(){var ok=!!pos&&!busy; $('inBtn').disabled=!ok; $('outBtn').disabled=!ok}
+function setGps(cls,txt){$('gps').className='gps '+cls; $('gpsT').textContent=txt}
+function geo(){
+  if(!navigator.geolocation){setGps('bad','มือถือนี้ไม่รองรับ GPS');return}
+  navigator.geolocation.watchPosition(function(p){
+    pos=p.coords; setGps('ok','ได้ตำแหน่งแล้ว (แม่นยำ ±'+Math.round(pos.accuracy)+' ม.)'); setBtns();
+  },function(err){
+    setGps('bad','เปิดตำแหน่ง (Location) ให้เบราว์เซอร์ก่อน แล้วรีเฟรชหน้านี้');
+  },{enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+}
+function doPunch(type){
+  if(busy||!pos)return; busy=true; setBtns(); $('msg').className='msg';
+  google.script.run.withSuccessHandler(function(r){busy=false;setBtns();render(r)}).withFailureHandler(fail)
+    .punch(TK,type,pos.latitude,pos.longitude,pos.accuracy);
+}
+$('inBtn').onclick=function(){doPunch('เข้า')};
+$('outBtn').onclick=function(){doPunch('ออก')};
+$('bindBtn').onclick=function(){
+  var n=$('nameSel').value; if(!n)return;
+  var mv=(window._taken||[]).indexOf(n)>=0;
+  if(!confirm('ยืนยันว่าคุณคือ '+n+' ?'+(mv?'\n\nชื่อนี้ผูกกับมือถือเครื่องเดิมอยู่ ถ้ายืนยัน เครื่องเดิมจะใช้ลงเวลาไม่ได้อีก':'')))return;
+  google.script.run.withSuccessHandler(function(r){render(r);geo()}).withFailureHandler(fail).bindDevice(TK,n);
+};
+$('lvBtn').onclick=function(){$('lvBox').style.display='block';$('lvBtn').style.display='none'};
+$('lvCancel').onclick=function(){$('lvBox').style.display='none';$('lvBtn').style.display='block'};
+$('lvFrom').onchange=function(){if(!$('lvTo').value||$('lvTo').value<$('lvFrom').value)$('lvTo').value=$('lvFrom').value};
+$('lvSend').onclick=function(){
+  if(busy)return; var f=$('lvFrom').value,t=$('lvTo').value||f,rs=$('lvReason').value.trim();
+  if(!f){show($('msg'),'err','เลือกวันที่ลาก่อน');return}
+  if(rs.length<2){show($('msg'),'err','ใส่เหตุผลการลาด้วย');return}
+  busy=true; $('lvSend').disabled=true;
+  google.script.run.withSuccessHandler(function(r){busy=false;$('lvSend').disabled=false;$('lvBox').style.display='none';$('lvBtn').style.display='block';$('lvReason').value='';render(r);window.scrollTo(0,0)})
+    .withFailureHandler(function(e){busy=false;$('lvSend').disabled=false;fail(e);window.scrollTo(0,0)})
+    .requestLeave(TK,$('lvType').value,f,t,rs);
+};
+load(); geo();
+(function(){var st=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches; if(st)return;
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('a2hsT').innerHTML=ios?'กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ด้านล่าง → เลื่อนหา <b>เพิ่มไปยังหน้าจอโฮม</b> → <b>เพิ่ม</b><br>ครั้งต่อไปกดไอคอน “ลงเวลา มวลสาร” ได้เลย ไม่ต้องสแกน QR':'กดเมนู <b>⋮</b> มุมขวาบน → <b>เพิ่มลงในหน้าจอหลัก</b> (หรือ ติดตั้งแอป)<br>ครั้งต่อไปกดไอคอน “ลงเวลา มวลสาร” ได้เลย ไม่ต้องสแกน QR';
+  $('a2hs').style.display='block';})();
+setInterval(function(){var d=new Date(); $('clock').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)},20000);
+</script>
+</body>
+</html>
